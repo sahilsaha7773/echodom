@@ -1,0 +1,55 @@
+.DS_Store
+.AppleDouble
+.LSOverride
+Thumbs.db
+
+# Editors
+.idea/
+.vscode/
+.cursor/
+*.swp
+*.swo
+*~
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Environment / secrets (keep *.example tracked)
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Node / TS build
+node_modules/
+dist/
+build/
+coverage/
+.turbo/
+.next/
+.vite/
+.parcel-cache/
+
+# Go build/test
+bin/
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+coverage.out
+
+# Go workspace / module caches
+/vendor/
+
+# OS / misc
+*.tmp
+*.bak
+*.orig
+
