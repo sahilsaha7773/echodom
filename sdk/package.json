@@ -1,0 +1,29 @@
+{
+  "name": "echodom",
+  "version": "0.1.0",
+  "description": "Session Replay & RUM Telemetry SDK",
+  "license": "ISC",
+  "author": "Sahil Saha",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "serve": "vite examples"
+  },
+  "devDependencies": {
+    "jsdom": "^29.0.2",
+    "typescript": "^6.0.2",
+    "vite": "^8.0.8",
+    "vitest": "^4.1.4"
+  },
+  "dependencies": {
+    "rrweb": "^2.0.0-alpha.4"
+  }
+}

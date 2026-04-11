@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EchoDom Demo</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 720px; margin: 2rem auto; padding: 0 1rem;
+      color: #1a1a2e; background: #f5f5fa;
+    }
+    h1 { font-size: 1.5rem; margin-bottom: 1.5rem; }
+    .card {
+      background: #fff; border-radius: 8px; padding: 1.25rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,.08); margin-bottom: 1rem;
+    }
+    .card h2 { font-size: 1rem; margin-bottom: .75rem; color: #555; }
+    button {
+      display: inline-block; padding: .5rem 1rem; margin: .25rem;
+      border: none; border-radius: 6px; cursor: pointer;
+      font-size: .875rem; font-weight: 500; color: #fff;
+      background: #6c5ce7; transition: background .15s;
+    }
+    button:hover { background: #5a4bd1; }
+    button.danger { background: #e74c3c; }
+    button.danger:hover { background: #c0392b; }
+    button.green { background: #27ae60; }
+    button.green:hover { background: #219a52; }
+    .log-panel {
+      background: #1a1a2e; color: #a8e6cf; border-radius: 8px;
+      padding: 1rem; font-size: .75rem; min-height: 120px;
+      max-height: 300px; overflow-y: auto; white-space: pre-wrap;
+      word-break: break-all;
+    }
+    #playground p { margin: .5rem 0; padding: .5rem; background: #eef; border-radius: 4px; }
+    .badge {
+      display: inline-block; padding: 2px 8px; border-radius: 4px;
+      font-size: .7rem; font-weight: 600; margin-right: 4px;
+    }
+    .badge.dom  { background: #dfe6e9; color: #2d3436; }
+    .badge.rum  { background: #ffeaa7; color: #636e72; }
+    .badge.meta { background: #81ecec; color: #00695c; }
+  </style>
+</head>
+<body>
+  <h1>EchoDom SDK — Demo</h1>
+
+  <div class="card">
+    <h2>SDK Controls</h2>
+    <button onclick="doInit()">Init SDK</button>
+    <button onclick="doFlush()">Flush</button>
+    <button onclick="doShutdown()">Shutdown</button>
+    <button class="danger" onclick="throwError()">Throw Error</button>
+    <button class="danger" onclick="rejectPromise()">Reject Promise</button>
+  </div>
+
+  <div class="card">
+    <h2>DOM Playground (interact here to generate rrweb events)</h2>
+    <div id="playground">
+      <button class="green" onclick="addElement()">Add Element</button>
+      <button class="green" onclick="removeElement()">Remove Last</button>
+      <input type="text" placeholder="Type here to trigger input mutations..." style="width:100%;padding:.5rem;margin-top:.5rem;border:1px solid #ddd;border-radius:4px;" />
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>SDK Log</h2>
+    <pre id="log" class="log-panel"></pre>
+  </div>
+
+  <div class="card">
+    <h2>Network Payloads</h2>
+    <pre id="network" class="log-panel" style="color:#fab1a0;"></pre>
+  </div>
+
+  <!-- Intercept sendBeacon and fetch BEFORE the SDK loads -->
+  <script>
+    (function() {
+      var netEl = null; // resolved lazily after DOM ready
+      function getNetEl() {
+        if (!netEl) netEl = document.getElementById('network');
+        return netEl;
+      }
+      function logPayload(method, url, body) {
+        var el = getNetEl();
+        if (!el) return;
+        var ts = new Date().toLocaleTimeString();
+        var parsed;
+        try { parsed = JSON.parse(body); } catch { parsed = body; }
+
+        var eventSummary = '';
+        if (parsed && parsed.events) {
+          var counts = {};
+          parsed.events.forEach(function(e) {
+            counts[e.type] = (counts[e.type] || 0) + 1;
+          });
+          eventSummary = ' — ' + Object.entries(counts).map(function(kv) { return kv[1] + 'x ' + kv[0]; }).join(', ');
+        }
+
+        el.textContent += '[' + ts + '] ' + method + ' → ' + url + '\n';
+        el.textContent += '  batchId: ' + (parsed.batchId || '?') + eventSummary + '\n';
+        el.textContent += '  payload: ' + JSON.stringify(parsed, null, 2).slice(0, 2000) + '\n\n';
+        el.scrollTop = el.scrollHeight;
+      }
+
+      // Intercept sendBeacon — log and forward
+      var realBeacon = navigator.sendBeacon.bind(navigator);
+      navigator.sendBeacon = function(url, data) {
+        if (data instanceof Blob) {
+          data.text().then(function(t) { logPayload('sendBeacon', url, t); });
+        } else {
+          logPayload('sendBeacon', url, String(data));
+        }
+        return realBeacon(url, data);
+      };
+
+      // Intercept fetch — log and forward
+      var realFetch = window.fetch;
+      window.fetch = function(url, opts) {
+        if (opts && opts.method === 'POST' && opts.body) {
+          logPayload('fetch', url, opts.body);
+        }
+        return realFetch.apply(window, arguments);
+      };
+    })();
+  </script>
+
+  <script type="module">
+    import EchoDom from '../src/index.js';
+    window.EchoDom = EchoDom;
+
+    const logEl = document.getElementById('log');
+    function log(msg) {
+      const ts = new Date().toLocaleTimeString();
+      logEl.textContent += `[${ts}] ${msg}\n`;
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+
+    const _debug = console.debug;
+    console.debug = (...args) => { log(args.join(' ')); _debug(...args); };
+    const _warn = console.warn;
+    console.warn = (...args) => { log('⚠ ' + args.join(' ')); _warn(...args); };
+
+    window.doInit = () => {
+      EchoDom.init({
+        projectId: 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11',
+        endpoint: 'http://localhost:8080/v1/ingest',
+      });
+      log(`Session ID: ${EchoDom.getSessionId()}`);
+    };
+
+    window.doFlush = () => { EchoDom.flush(); log('Manual flush triggered'); };
+    window.doShutdown = () => { EchoDom.shutdown(); log('SDK shut down'); };
+
+    window.throwError = () => { throw new Error('Demo uncaught error'); };
+    window.rejectPromise = () => { Promise.reject(new Error('Demo unhandled rejection')); };
+
+    let counter = 0;
+    window.addElement = () => {
+      const p = document.createElement('p');
+      p.textContent = `Dynamic element #${++counter} — added at ${new Date().toLocaleTimeString()}`;
+      document.getElementById('playground').appendChild(p);
+      log(`Added DOM element #${counter}`);
+    };
+    window.removeElement = () => {
+      const playground = document.getElementById('playground');
+      const last = playground.querySelector('p:last-of-type');
+      if (last) { last.remove(); log('Removed last DOM element'); }
+    };
+
+    log('Demo loaded — click "Init SDK" to start');
+  </script>
+</body>
+</html>
