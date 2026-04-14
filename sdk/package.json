@@ -1,5 +1,5 @@
 {
-  "name": "echodom",
+  "name": "@echodom/sdk",
   "version": "0.1.0",
   "description": "Session Replay & RUM Telemetry SDK",
   "license": "MIT",
@@ -7,14 +7,27 @@
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "files": [
-    "dist"
+    "dist",
+    "README.md",
+    "LICENSE"
   ],
   "scripts": {
+    "clean": "rm -rf dist",
     "build": "tsc",
     "dev": "tsc --watch",
     "test": "vitest run",
     "test:watch": "vitest",
+    "prepublishOnly": "npm run clean && npm run build && npm test",
     "serve": "vite examples"
   },
   "devDependencies": {
