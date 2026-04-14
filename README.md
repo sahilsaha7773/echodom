@@ -4,6 +4,10 @@ EchoDom is a **session replay and RUM telemetry** stack: a browser **SDK** sends
 
 Licensed under the [MIT License](LICENSE).
 
+## Demo
+
+https://github.com/user-attachments/assets/b3fa66ed-138f-48e1-a1e8-734bae275130
+
 ## Repository layout
 
 | Path | Role |
