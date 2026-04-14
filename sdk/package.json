@@ -2,7 +2,7 @@
   "name": "echodom",
   "version": "0.1.0",
   "description": "Session Replay & RUM Telemetry SDK",
-  "license": "ISC",
+  "license": "MIT",
   "author": "Sahil Saha",
   "type": "module",
   "main": "dist/index.js",
