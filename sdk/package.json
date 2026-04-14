@@ -4,6 +4,15 @@
   "description": "Session Replay & RUM Telemetry SDK",
   "license": "MIT",
   "author": "Sahil Saha",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sahilsaha7773/echodom.git",
+    "directory": "sdk"
+  },
+  "bugs": {
+    "url": "https://github.com/sahilsaha7773/echodom/issues"
+  },
+  "homepage": "https://github.com/sahilsaha7773/echodom#readme",
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
