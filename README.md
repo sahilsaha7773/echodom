@@ -1,6 +1,6 @@
 # EchoDom
 
-EchoDom is a **session replay and RUM telemetry** stack: a browser **SDK** sends batched events to a **Go ingestion server**, which stores them in **PostgreSQL**. A **web dashboard** lists projects and sessions and plays back recordings.
+EchoDom is a **self-hostable** session replay and RUM telemetry stack: a browser **SDK** sends batched events to a **Go ingestion server**, which stores them in **PostgreSQL**. A **web dashboard** lists projects and sessions and plays back recordings.
 
 Licensed under the [MIT License](LICENSE).
 
