@@ -21,6 +21,29 @@ Browser SDK ──POST /v1/ingest──▸ Fiber handler
 - Go 1.21+
 - PostgreSQL 14+
 
+## Setup (Docker)
+
+From the repo root:
+
+```bash
+docker compose up --build
+```
+
+- Ingest: `http://localhost:8080` (health at `/health`)
+- Dashboard dev server: `http://localhost:3000`
+
+### Database URL inside Compose
+
+When running in Docker Compose, `DATABASE_URL` should use the service hostname `postgres`:
+
+`postgres://echodom:echodom@postgres:5432/echodom?sslmode=disable`
+
+### Seed a test project (manual)
+
+```bash
+docker compose exec -T postgres psql -U echodom -d echodom -f /dev/stdin < apps/ingest/scripts/seed.sql
+```
+
 ## Setup
 
 ```bash

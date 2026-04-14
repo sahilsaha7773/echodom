@@ -20,6 +20,33 @@ Authoritative run commands and API details for ingest live in [apps/ingest/READM
 - **Go** 1.26+ (see `apps/ingest/go.mod`)
 - **Node.js** 20+ (for SDK and dashboard)
 
+## Quickstart (Docker)
+
+From the repo root:
+
+```bash
+# Start Postgres + ingest + dashboard (dev server)
+docker compose up --build
+```
+
+- Dashboard: `http://localhost:3000`
+- Ingest health: `http://localhost:8080/health`
+
+### Dashboard API key (optional)
+
+If you set `DASHBOARD_API_KEY`, the ingest server will require it for `/v1/dashboard/*` routes, and the dashboard will send it as `Authorization: Bearer ...`.
+
+```bash
+export DASHBOARD_API_KEY=your_key_here
+docker compose up --build
+```
+
+### Seed a dev project (manual)
+
+```bash
+docker compose exec -T postgres psql -U echodom -d echodom -f /dev/stdin < apps/ingest/scripts/seed.sql
+```
+
 ## Quickstart (local)
 
 ### 1. Ingest server

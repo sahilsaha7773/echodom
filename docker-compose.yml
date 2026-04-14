@@ -1,0 +1,52 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: echodom
+      POSTGRES_PASSWORD: echodom
+      POSTGRES_DB: echodom
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U echodom -d echodom"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  ingest:
+    build:
+      context: ./apps/ingest
+    environment:
+      PORT: "8080"
+      DATABASE_URL: postgres://echodom:echodom@postgres:5432/echodom?sslmode=disable
+      # Optional: set this to require a key for /v1/dashboard/* routes
+      DASHBOARD_API_KEY: ${DASHBOARD_API_KEY:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+
+  dashboard:
+    image: node:20-alpine
+    working_dir: /app
+    environment:
+      # IMPORTANT: This value is embedded into the dev build and must be reachable by the browser.
+      # Ingest is published on the host at :8080 via the `ingest` service ports mapping.
+      PUBLIC_API_URL: http://localhost:8080
+      PUBLIC_DASHBOARD_API_KEY: ${DASHBOARD_API_KEY:-}
+    volumes:
+      - ./apps/dashboard:/app
+      - dashboard_node_modules:/app/node_modules
+    command: sh -c "npm install && npm run dev -- --host 0.0.0.0 --port 3000"
+    depends_on:
+      - ingest
+    ports:
+      - "3000:3000"
+
+volumes:
+  postgres_data:
+  dashboard_node_modules:
+
