@@ -85,6 +85,25 @@ npm test
 
 Wire the SDK in your app against the ingest base URL and project credentials as documented in the SDK source and ingest API.
 
+### 2a. SDK (npm package)
+
+Install from npm ([`@echodom/sdk`](https://www.npmjs.com/package/@echodom/sdk)):
+
+```bash
+npm install @echodom/sdk
+```
+
+Minimal usage:
+
+```ts
+import EchoDom from '@echodom/sdk';
+
+EchoDom.init({
+  projectId: '<your-project-id>',
+  endpoint: 'http://localhost:8080/v1/ingest',
+});
+```
+
 ### 3. Dashboard
 
 From `apps/dashboard/`:
